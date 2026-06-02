@@ -1,0 +1,137 @@
+import java.util.*;
+
+public class DocuTrackGraph {
+
+    static class Edge
+            implements Comparable<Edge>{
+
+        int src,dst,w;
+
+        Edge(int s,int d,int w){
+
+            src=s;
+            dst=d;
+            this.w=w;
+        }
+
+        public int compareTo(Edge e){
+            return this.w-e.w;
+        }
+    }
+
+    static int parent[]=new int[10];
+
+    static int find(int x){
+
+        if(parent[x]==x)
+            return x;
+
+        return parent[x]=find(parent[x]);
+    }
+
+    static void union(int a,int b){
+
+        parent[find(a)]=find(b);
+    }
+
+    public static void main(String[] args){
+
+        ArrayList<Integer>[] graph=
+                new ArrayList[7];
+
+        for(int i=0;i<7;i++)
+            graph[i]=new ArrayList<>();
+
+        graph[1].add(2);
+        graph[1].add(3);
+        graph[2].add(4);
+        graph[3].add(5);
+        graph[5].add(6);
+
+        System.out.println(
+                "Related Documents Using BFS\n");
+
+        boolean vis[]=new boolean[7];
+
+        Queue<Integer> q=new LinkedList<>();
+
+        q.add(1);
+        vis[1]=true;
+
+        while(!q.isEmpty()){
+
+            int cur=q.poll();
+
+            System.out.print("D"+cur+" ");
+
+            for(int nxt:graph[cur]){
+
+                if(!vis[nxt]){
+
+                    vis[nxt]=true;
+                    q.add(nxt);
+                }
+            }
+        }
+
+        System.out.println(
+                "\n\nReference Analysis Using DFS\n");
+
+        Arrays.fill(vis,false);
+
+        dfs(graph,1,vis);
+
+        System.out.println(
+                "\n\nKnowledge Network (MST)\n");
+
+        Edge edges[]={
+                new Edge(4,5,1),
+                new Edge(1,3,2),
+                new Edge(3,5,3),
+                new Edge(1,2,4),
+                new Edge(2,4,5),
+                new Edge(5,6,6)
+        };
+
+        Arrays.sort(edges);
+
+        for(int i=1;i<=6;i++)
+            parent[i]=i;
+
+        int cost=0;
+
+        for(Edge e:edges){
+
+            if(find(e.src)!=find(e.dst)){
+
+                System.out.println(
+                        "D"+e.src+
+                        " - D"+e.dst+
+                        " = "+e.w);
+
+                cost+=e.w;
+
+                union(e.src,e.dst);
+            }
+        }
+
+        System.out.println(
+                "\nTotal Cost = "+cost);
+    }
+
+    static void dfs(
+            ArrayList<Integer>[] graph,
+            int node,
+            boolean vis[]){
+
+        vis[node]=true;
+
+        System.out.print("D"+node+" ");
+
+        for(int nxt:graph[node]){
+
+            if(!vis[nxt])
+                dfs(graph,nxt,vis);
+        }
+    }
+}
